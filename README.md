@@ -1,4 +1,4 @@
-# Sleeknit E-commerce API
+# E-commerce API
 
 A runnable FastAPI backend for the core e-commerce workflow. The interactive API
 documentation is generated from the implemented routes at `/docs`; `/redoc` and
