@@ -140,6 +140,7 @@ class EcommerceApiTests(unittest.TestCase):
         response = self.client.get("/openapi.json")
         self.assertEqual(response.status_code, 200)
         schema = response.json()
+        self.assertEqual(schema["info"]["title"], "E-commerce")
         self.assertIn("/orders/", schema["paths"])
         self.assertIn("/checkout/quote/", schema["paths"])
         self.assertIn("orders", schema["paths"]["/orders/"]["get"]["tags"])

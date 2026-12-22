@@ -55,7 +55,7 @@ from app.security import (
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="Sleeknit E-commerce API",
+    title="E-commerce",
     version="1.0.0",
     description=(
         "E-commerce API for customer accounts, catalog, carts, checkout, orders, "
