@@ -1,0 +1,5873 @@
+openapi: 3.0.3
+info:
+  title: Sleeknit E-commerce
+  version: 1.0.0
+  description: Bdcalling academy project
+paths:
+  /addresses/:
+    get:
+      operationId: addresses_list
+      tags:
+      - addresses
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+          description: ''
+    post:
+      operationId: addresses_create
+      tags:
+      - addresses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Address'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Address'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+  /addresses/{id}/:
+    get:
+      operationId: addresses_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - addresses
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    put:
+      operationId: addresses_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - addresses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Address'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Address'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    patch:
+      operationId: addresses_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - addresses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    delete:
+      operationId: addresses_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - addresses
+      responses:
+        '204':
+          description: No response body
+  /admin-api/audit-logs/:
+    get:
+      operationId: admin_api_audit_logs_list
+      description: GET /admin-api/audit-logs/?action=&target_type=&target_id=&actor=&date_from=&date_to=
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /admin-api/audit-logs/{id}/:
+    get:
+      operationId: admin_api_audit_logs_retrieve
+      description: GET /admin-api/audit-logs/?action=&target_type=&target_id=&actor=&date_from=&date_to=
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this audit log.
+        required: true
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLog'
+          description: ''
+  /admin-api/dashboard/:
+    get:
+      operationId: admin_api_dashboard_retrieve
+      description: |-
+        GET /admin-api/dashboard/?days=30 (১–৩৬৫)
+
+        revenue = সফল পেমেন্ট − ফেরত (অনলাইন + delivered COD); cancelled অর্ডার sales এ ধরা হয় না।
+      tags:
+      - admin-api
+      responses:
+        '200':
+          description: No response body
+  /admin-api/orders/:
+    get:
+      operationId: admin_api_orders_list
+      description: |-
+        GET /admin-api/orders/ ও /admin-api/orders/{id}/
+
+        PATCH /admin-api/orders/{id}/            যোগাযোগের তথ্য শুধরানো (Audit Log-এ)
+        POST  /admin-api/orders/{id}/cancel/     {"reason"} — কারণসহ, যেসব Shipment এখনো cancel করা যায়
+        POST  /admin-api/orders/{id}/archive/    শেষ হওয়া order তালিকা থেকে সরানো (unarchive/ও আছে)
+        DELETE নেই — Order কখনো মোছা যায় না।
+
+        ফিল্টার: status, payment_status, method, store, customer, date_from, date_to, search,
+        ordering, archived (ডিফল্ট: archived বাদ; true = শুধু archived; all = সব)
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminOrderListList'
+          description: ''
+  /admin-api/orders/{id}/:
+    get:
+      operationId: admin_api_orders_retrieve
+      description: |-
+        GET /admin-api/orders/ ও /admin-api/orders/{id}/
+
+        PATCH /admin-api/orders/{id}/            যোগাযোগের তথ্য শুধরানো (Audit Log-এ)
+        POST  /admin-api/orders/{id}/cancel/     {"reason"} — কারণসহ, যেসব Shipment এখনো cancel করা যায়
+        POST  /admin-api/orders/{id}/archive/    শেষ হওয়া order তালিকা থেকে সরানো (unarchive/ও আছে)
+        DELETE নেই — Order কখনো মোছা যায় না।
+
+        ফিল্টার: status, payment_status, method, store, customer, date_from, date_to, search,
+        ordering, archived (ডিফল্ট: archived বাদ; true = শুধু archived; all = সব)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this order.
+        required: true
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrderDetail'
+          description: ''
+    patch:
+      operationId: admin_api_orders_partial_update
+      description: |-
+        GET /admin-api/orders/ ও /admin-api/orders/{id}/
+
+        PATCH /admin-api/orders/{id}/            যোগাযোগের তথ্য শুধরানো (Audit Log-এ)
+        POST  /admin-api/orders/{id}/cancel/     {"reason"} — কারণসহ, যেসব Shipment এখনো cancel করা যায়
+        POST  /admin-api/orders/{id}/archive/    শেষ হওয়া order তালিকা থেকে সরানো (unarchive/ও আছে)
+        DELETE নেই — Order কখনো মোছা যায় না।
+
+        ফিল্টার: status, payment_status, method, store, customer, date_from, date_to, search,
+        ordering, archived (ডিফল্ট: archived বাদ; true = শুধু archived; all = সব)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this order.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminOrderEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminOrderEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminOrderEdit'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrderEdit'
+          description: ''
+  /admin-api/orders/{id}/archive/:
+    post:
+      operationId: admin_api_orders_archive_create
+      description: |-
+        GET /admin-api/orders/ ও /admin-api/orders/{id}/
+
+        PATCH /admin-api/orders/{id}/            যোগাযোগের তথ্য শুধরানো (Audit Log-এ)
+        POST  /admin-api/orders/{id}/cancel/     {"reason"} — কারণসহ, যেসব Shipment এখনো cancel করা যায়
+        POST  /admin-api/orders/{id}/archive/    শেষ হওয়া order তালিকা থেকে সরানো (unarchive/ও আছে)
+        DELETE নেই — Order কখনো মোছা যায় না।
+
+        ফিল্টার: status, payment_status, method, store, customer, date_from, date_to, search,
+        ordering, archived (ডিফল্ট: archived বাদ; true = শুধু archived; all = সব)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this order.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminOrderList'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminOrderList'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminOrderList'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrderList'
+          description: ''
+  /admin-api/orders/{id}/cancel/:
+    post:
+      operationId: admin_api_orders_cancel_create
+      description: |-
+        GET /admin-api/orders/ ও /admin-api/orders/{id}/
+
+        PATCH /admin-api/orders/{id}/            যোগাযোগের তথ্য শুধরানো (Audit Log-এ)
+        POST  /admin-api/orders/{id}/cancel/     {"reason"} — কারণসহ, যেসব Shipment এখনো cancel করা যায়
+        POST  /admin-api/orders/{id}/archive/    শেষ হওয়া order তালিকা থেকে সরানো (unarchive/ও আছে)
+        DELETE নেই — Order কখনো মোছা যায় না।
+
+        ফিল্টার: status, payment_status, method, store, customer, date_from, date_to, search,
+        ordering, archived (ডিফল্ট: archived বাদ; true = শুধু archived; all = সব)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this order.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminOrderList'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminOrderList'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminOrderList'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrderList'
+          description: ''
+  /admin-api/orders/{id}/unarchive/:
+    post:
+      operationId: admin_api_orders_unarchive_create
+      description: |-
+        GET /admin-api/orders/ ও /admin-api/orders/{id}/
+
+        PATCH /admin-api/orders/{id}/            যোগাযোগের তথ্য শুধরানো (Audit Log-এ)
+        POST  /admin-api/orders/{id}/cancel/     {"reason"} — কারণসহ, যেসব Shipment এখনো cancel করা যায়
+        POST  /admin-api/orders/{id}/archive/    শেষ হওয়া order তালিকা থেকে সরানো (unarchive/ও আছে)
+        DELETE নেই — Order কখনো মোছা যায় না।
+
+        ফিল্টার: status, payment_status, method, store, customer, date_from, date_to, search,
+        ordering, archived (ডিফল্ট: archived বাদ; true = শুধু archived; all = সব)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this order.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminOrderList'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminOrderList'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminOrderList'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrderList'
+          description: ''
+  /admin-api/products/:
+    get:
+      operationId: admin_api_products_list
+      description: শুধু admin (is_staff)। ?status=pending&search=... দিয়ে ফিল্টার
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: ''
+  /admin-api/products/{id}/:
+    get:
+      operationId: admin_api_products_retrieve
+      description: শুধু admin (is_staff)। ?status=pending&search=... দিয়ে ফিল্টার
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this product.
+        required: true
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /admin-api/products/{id}/approve/:
+    post:
+      operationId: admin_api_products_approve_create
+      description: শুধু admin (is_staff)। ?status=pending&search=... দিয়ে ফিল্টার
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this product.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /admin-api/products/{id}/reject/:
+    post:
+      operationId: admin_api_products_reject_create
+      description: 'body: {"reason": "..."} — কারণ বাধ্যতামূলক, ভেন্ডর নিজের পণ্যে
+        দেখতে পায়'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this product.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /admin-api/reviews/:
+    get:
+      operationId: admin_api_reviews_list
+      description: 'শুধু admin: review তালিকা (?status=pending) এবং approve / reject'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReviewList'
+          description: ''
+  /admin-api/reviews/{id}/:
+    get:
+      operationId: admin_api_reviews_retrieve
+      description: 'শুধু admin: review তালিকা (?status=pending) এবং approve / reject'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this review.
+        required: true
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /admin-api/reviews/{id}/approve/:
+    post:
+      operationId: admin_api_reviews_approve_create
+      description: 'শুধু admin: review তালিকা (?status=pending) এবং approve / reject'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this review.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Review'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Review'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /admin-api/reviews/{id}/reject/:
+    post:
+      operationId: admin_api_reviews_reject_create
+      description: 'শুধু admin: review তালিকা (?status=pending) এবং approve / reject'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this review.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Review'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Review'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /admin-api/shipments/:
+    get:
+      operationId: admin_api_shipments_list
+      description: |-
+        GET /admin-api/shipments/?status=&store=&cancel_requested=true&search=
+        PATCH /admin-api/shipments/{id}/status/ — Admin সব ধাপ করতে পারে (নিয়ম মেনে):
+        PENDING→CONFIRMED (Payment যাচাইসহ), →PROCESSING, →SHIPPED (tracking সহ), →DELIVERED,
+        এবং cancelled (কারণ বাধ্যতামূলক: "reason")।
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminShipmentListList'
+          description: ''
+  /admin-api/shipments/{id}/:
+    get:
+      operationId: admin_api_shipments_retrieve
+      description: |-
+        GET /admin-api/shipments/?status=&store=&cancel_requested=true&search=
+        PATCH /admin-api/shipments/{id}/status/ — Admin সব ধাপ করতে পারে (নিয়ম মেনে):
+        PENDING→CONFIRMED (Payment যাচাইসহ), →PROCESSING, →SHIPPED (tracking সহ), →DELIVERED,
+        এবং cancelled (কারণ বাধ্যতামূলক: "reason")।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this vendor order.
+        required: true
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminVendorOrder'
+          description: ''
+  /admin-api/shipments/{id}/status/:
+    post:
+      operationId: admin_api_shipments_status_create
+      description: |-
+        GET /admin-api/shipments/?status=&store=&cancel_requested=true&search=
+        PATCH /admin-api/shipments/{id}/status/ — Admin সব ধাপ করতে পারে (নিয়ম মেনে):
+        PENDING→CONFIRMED (Payment যাচাইসহ), →PROCESSING, →SHIPPED (tracking সহ), →DELIVERED,
+        এবং cancelled (কারণ বাধ্যতামূলক: "reason")।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this vendor order.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminShipmentList'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminShipmentList'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminShipmentList'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminShipmentList'
+          description: ''
+    patch:
+      operationId: admin_api_shipments_status_partial_update
+      description: |-
+        GET /admin-api/shipments/?status=&store=&cancel_requested=true&search=
+        PATCH /admin-api/shipments/{id}/status/ — Admin সব ধাপ করতে পারে (নিয়ম মেনে):
+        PENDING→CONFIRMED (Payment যাচাইসহ), →PROCESSING, →SHIPPED (tracking সহ), →DELIVERED,
+        এবং cancelled (কারণ বাধ্যতামূলক: "reason")।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this vendor order.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminShipmentList'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminShipmentList'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminShipmentList'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminShipmentList'
+          description: ''
+  /admin-api/stores/:
+    get:
+      operationId: admin_api_stores_list
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminStore'
+          description: ''
+  /admin-api/stores/{id}/:
+    get:
+      operationId: admin_api_stores_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this store.
+        required: true
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStore'
+          description: ''
+    delete:
+      operationId: admin_api_stores_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this store.
+        required: true
+      tags:
+      - admin-api
+      responses:
+        '204':
+          description: No response body
+  /admin-api/stores/{id}/approve/:
+    post:
+      operationId: admin_api_stores_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this store.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminStore'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminStore'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminStore'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStore'
+          description: ''
+  /admin-api/stores/{id}/nid/:
+    get:
+      operationId: admin_api_stores_nid_retrieve
+      description: শুধু admin NID দেখতে পারবে
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this store.
+        required: true
+      tags:
+      - admin-api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStore'
+          description: ''
+  /admin-api/stores/{id}/suspend/:
+    post:
+      operationId: admin_api_stores_suspend_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this store.
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminStore'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminStore'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminStore'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStore'
+          description: ''
+  /attribute-suggestions/:
+    get:
+      operationId: attribute_suggestions_retrieve
+      description: 'ভেন্ডরের ড্রপডাউনের জন্য: ডিফল্ট নাম + আগে ব্যবহার হওয়া নাম (ফ্রি-টেক্সটও
+        চলবে)'
+      tags:
+      - attribute-suggestions
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /cart/:
+    get:
+      operationId: cart_retrieve
+      tags:
+      - cart
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+  /cart/items/:
+    get:
+      operationId: cart_items_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - cart
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCartItemList'
+          description: ''
+    post:
+      operationId: cart_items_create
+      tags:
+      - cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CartItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CartItem'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItem'
+          description: ''
+  /cart/items/{id}/:
+    get:
+      operationId: cart_items_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - cart
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItem'
+          description: ''
+    put:
+      operationId: cart_items_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CartItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CartItem'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItem'
+          description: ''
+    patch:
+      operationId: cart_items_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCartItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCartItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCartItem'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItem'
+          description: ''
+    delete:
+      operationId: cart_items_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - cart
+      responses:
+        '204':
+          description: No response body
+  /categories/:
+    get:
+      operationId: categories_list
+      tags:
+      - categories
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+    post:
+      operationId: categories_create
+      tags:
+      - categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Category'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Category'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Category'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /categories/{slug}/:
+    get:
+      operationId: categories_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - categories
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    put:
+      operationId: categories_update
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Category'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Category'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Category'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    patch:
+      operationId: categories_partial_update
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategory'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    delete:
+      operationId: categories_destroy
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - categories
+      responses:
+        '204':
+          description: No response body
+  /checkout/quote/:
+    post:
+      operationId: checkout_quote_create
+      description: |-
+        POST /checkout/quote/ {district, coupon_code?} — cart থেকে হিসাব; Checkout পাতায় প্রতি
+        Shipment-এর চার্জ আলাদা দেখানোর জন্য। Order Place-এর সময় একই হিসাব চলে।
+      tags:
+      - checkout
+      responses:
+        '200':
+          description: No response body
+  /coupons/validate/:
+    post:
+      operationId: coupons_validate_create
+      tags:
+      - coupons
+      responses:
+        '200':
+          description: No response body
+  /csrf/:
+    get:
+      operationId: csrf_retrieve
+      description: ফ্রন্টএন্ড/BFF লগইনের আগে csrftoken কুকি পাওয়ার জন্য
+      tags:
+      - csrf
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /delivery/charges/:
+    get:
+      operationId: delivery_charges_retrieve
+      description: |-
+        GET /delivery/charges/?district=Dhaka — প্রতি Shipment-এর চার্জ (খোলা)।
+        district ছাড়া দিলে জেলার তালিকা ও দুই রেট
+      tags:
+      - delivery
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /delivery/couriers/:
+    get:
+      operationId: delivery_couriers_retrieve
+      tags:
+      - delivery
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /login/:
+    post:
+      operationId: login_create
+      tags:
+      - login
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /logout/:
+    post:
+      operationId: logout_create
+      tags:
+      - logout
+      responses:
+        '200':
+          description: No response body
+  /my/shipments/:
+    get:
+      operationId: my_shipments_list
+      description: |-
+        Customer নিজের প্রতিটি Shipment-এর Status আলাদাভাবে দেখে (/my/shipments/)।
+        অন্যের Shipment-এর ID দিলে 404।
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - my
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedShipmentDetailList'
+          description: ''
+  /my/shipments/{id}/:
+    get:
+      operationId: my_shipments_retrieve
+      description: |-
+        Customer নিজের প্রতিটি Shipment-এর Status আলাদাভাবে দেখে (/my/shipments/)।
+        অন্যের Shipment-এর ID দিলে 404।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - my
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentDetail'
+          description: ''
+  /my/shipments/{id}/cancel-request/:
+    post:
+      operationId: my_shipments_cancel_request_create
+      description: Shipment PROCESSING-এর আগে Admin-কে cancel অনুরোধ
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - my
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentDetail'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShipmentDetail'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShipmentDetail'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentDetail'
+          description: ''
+  /orders/:
+    get:
+      operationId: orders_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - orders
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderList'
+          description: ''
+    post:
+      operationId: orders_create
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /orders/{id}/:
+    get:
+      operationId: orders_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - orders
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /orders/{id}/cancel/:
+    post:
+      operationId: orders_cancel_create
+      description: |-
+        শুধু এখনো কিছু শুরু হয়নি ও টাকা দেওয়া হয়নি এমন order নিজে cancel করা যায়।
+        Admin confirm করার পর বা টাকা দেওয়ার পর Cancel Request করতে হয়
+        (POST /my/shipments/{id}/cancel-request/)।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /orders/track/:
+    post:
+      operationId: orders_track_create
+      tags:
+      - orders
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /password/change/:
+    post:
+      operationId: password_change_create
+      tags:
+      - password
+      responses:
+        '200':
+          description: No response body
+  /password/forgot/:
+    post:
+      operationId: password_forgot_create
+      tags:
+      - password
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /password/reset/:
+    post:
+      operationId: password_reset_create
+      tags:
+      - password
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /payments/:
+    get:
+      operationId: payments_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - payments
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentList'
+          description: ''
+  /payments/{id}/:
+    get:
+      operationId: payments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - payments
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /payments/cancel/:
+    post:
+      operationId: payments_cancel_create
+      description: SSLCommerz এখানে POST করে, তাই login লাগে না
+      tags:
+      - payments
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /payments/fail/:
+    post:
+      operationId: payments_fail_create
+      description: SSLCommerz এখানে POST করে, তাই login লাগে না
+      tags:
+      - payments
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /payments/ipn/:
+    post:
+      operationId: payments_ipn_create
+      description: SSLCommerz এখানে POST করে, তাই login লাগে না
+      tags:
+      - payments
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /payments/start/:
+    post:
+      operationId: payments_start_create
+      tags:
+      - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Payment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Payment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Payment'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /payments/success/:
+    post:
+      operationId: payments_success_create
+      description: SSLCommerz এখানে POST করে, তাই login লাগে না
+      tags:
+      - payments
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /product-attributes/:
+    get:
+      operationId: product_attributes_list
+      tags:
+      - product-attributes
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductAttribute'
+          description: ''
+    post:
+      operationId: product_attributes_create
+      tags:
+      - product-attributes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductAttribute'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductAttribute'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductAttribute'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductAttribute'
+          description: ''
+  /product-attributes/{id}/:
+    get:
+      operationId: product_attributes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this product attribute.
+        required: true
+      tags:
+      - product-attributes
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductAttribute'
+          description: ''
+    put:
+      operationId: product_attributes_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-attributes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductAttribute'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductAttribute'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductAttribute'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductAttribute'
+          description: ''
+    patch:
+      operationId: product_attributes_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-attributes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductAttribute'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductAttribute'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductAttribute'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductAttribute'
+          description: ''
+    delete:
+      operationId: product_attributes_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-attributes
+      responses:
+        '204':
+          description: No response body
+  /product-images/:
+    get:
+      operationId: product_images_list
+      tags:
+      - product-images
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductImage'
+          description: ''
+    post:
+      operationId: product_images_create
+      tags:
+      - product-images
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductImage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductImage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductImage'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImage'
+          description: ''
+  /product-images/{id}/:
+    get:
+      operationId: product_images_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this product image.
+        required: true
+      tags:
+      - product-images
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImage'
+          description: ''
+    put:
+      operationId: product_images_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-images
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductImage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductImage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductImage'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImage'
+          description: ''
+    patch:
+      operationId: product_images_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-images
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductImage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductImage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductImage'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImage'
+          description: ''
+    delete:
+      operationId: product_images_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-images
+      responses:
+        '204':
+          description: No response body
+  /product-sizes/:
+    get:
+      operationId: product_sizes_list
+      tags:
+      - product-sizes
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductSize'
+          description: ''
+    post:
+      operationId: product_sizes_create
+      tags:
+      - product-sizes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductSize'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductSize'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductSize'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSize'
+          description: ''
+  /product-sizes/{id}/:
+    get:
+      operationId: product_sizes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this product size.
+        required: true
+      tags:
+      - product-sizes
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSize'
+          description: ''
+    put:
+      operationId: product_sizes_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-sizes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductSize'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductSize'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductSize'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSize'
+          description: ''
+    patch:
+      operationId: product_sizes_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-sizes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductSize'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductSize'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductSize'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSize'
+          description: ''
+    delete:
+      operationId: product_sizes_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-sizes
+      responses:
+        '204':
+          description: No response body
+  /product-variants/:
+    get:
+      operationId: product_variants_list
+      tags:
+      - product-variants
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductVariant'
+          description: ''
+    post:
+      operationId: product_variants_create
+      tags:
+      - product-variants
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductVariant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductVariant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductVariant'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+  /product-variants/{id}/:
+    get:
+      operationId: product_variants_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this product variant.
+        required: true
+      tags:
+      - product-variants
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+    put:
+      operationId: product_variants_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-variants
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductVariant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductVariant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductVariant'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+    patch:
+      operationId: product_variants_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-variants
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductVariant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductVariant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductVariant'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariant'
+          description: ''
+    delete:
+      operationId: product_variants_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - product-variants
+      responses:
+        '204':
+          description: No response body
+  /products/:
+    get:
+      operationId: products_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - products
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: ''
+    post:
+      operationId: products_create
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /products/{slug}/:
+    get:
+      operationId: products_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    put:
+      operationId: products_update
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    patch:
+      operationId: products_partial_update
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    delete:
+      operationId: products_destroy
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      responses:
+        '204':
+          description: No response body
+  /products/{slug}/bulk-images/:
+    post:
+      operationId: products_bulk_images_create
+      description: 'multipart: images=<file> (বারবার), ঐচ্ছিক primary_index=0.. ;
+        হয় সব, নয় কিছুই না'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /products/{slug}/bulk-sizes/:
+    post:
+      operationId: products_bulk_sizes_create
+      description: 'JSON: {"sizes": [{"size": "M", "value": "40"}, ...]} ; হয় সব,
+        নয় কিছুই না'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /products/{slug}/rating-summary/:
+    get:
+      operationId: products_rating_summary_retrieve
+      description: গড় রেটিং, মোট review ও ৫ থেকে ১ স্টার পর্যন্ত আলাদা গণনা
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /products/best-sellers/:
+    get:
+      operationId: products_best_sellers_retrieve
+      tags:
+      - products
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /products/facets/:
+    get:
+      operationId: products_facets_retrieve
+      description: 'শপ পেজের সাইডবারের জন্য: ব্র্যান্ড, option-এর মান, দামের সীমা'
+      tags:
+      - products
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /products/flash-sale/:
+    get:
+      operationId: products_flash_sale_retrieve
+      description: মেয়াদসহ চালু discount আছে, যেটা আগে শেষ হবে সেটা আগে
+      tags:
+      - products
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /products/new-arrivals/:
+    get:
+      operationId: products_new_arrivals_retrieve
+      tags:
+      - products
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /profile/:
+    get:
+      operationId: profile_retrieve
+      tags:
+      - profile
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    put:
+      operationId: profile_update
+      tags:
+      - profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/User'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: profile_partial_update
+      tags:
+      - profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /register/:
+    post:
+      operationId: register_create
+      tags:
+      - register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRegistration'
+          description: ''
+  /resend-otp/:
+    post:
+      operationId: resend_otp_create
+      tags:
+      - resend-otp
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /reviews/:
+    get:
+      operationId: reviews_list
+      tags:
+      - reviews
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
+          description: ''
+    post:
+      operationId: reviews_create
+      tags:
+      - reviews
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Review'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Review'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /reviews/{id}/:
+    get:
+      operationId: reviews_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this review.
+        required: true
+      tags:
+      - reviews
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+    put:
+      operationId: reviews_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - reviews
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Review'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Review'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+    patch:
+      operationId: reviews_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - reviews
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReview'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReview'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReview'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+    delete:
+      operationId: reviews_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - reviews
+      responses:
+        '204':
+          description: No response body
+  /schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - ht
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - schema
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /stores/:
+    get:
+      operationId: stores_list
+      tags:
+      - stores
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Store'
+          description: ''
+    post:
+      operationId: stores_create
+      tags:
+      - stores
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Store'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Store'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Store'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Store'
+          description: ''
+  /stores/{id}/:
+    get:
+      operationId: stores_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this store.
+        required: true
+      tags:
+      - stores
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Store'
+          description: ''
+    put:
+      operationId: stores_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - stores
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Store'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Store'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Store'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Store'
+          description: ''
+    patch:
+      operationId: stores_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - stores
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStore'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStore'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStore'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Store'
+          description: ''
+    delete:
+      operationId: stores_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - stores
+      responses:
+        '204':
+          description: No response body
+  /token/refresh/:
+    post:
+      operationId: token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /users/:
+    get:
+      operationId: users_list
+      description: ?search= (name/email/user_name/phone), ?role=, ?is_active=, ?is_staff=,
+        ?ordering=
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - users
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserList'
+          description: ''
+  /users/{id}/:
+    get:
+      operationId: users_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    put:
+      operationId: users_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/User'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: users_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    delete:
+      operationId: users_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      responses:
+        '204':
+          description: No response body
+  /vendor-orders/:
+    get:
+      operationId: vendor_orders_list
+      description: |-
+        Vendor শুধু নিজের Store-এর Shipment দেখে। লেখা যায় শুধু status (ও tracking) —
+        CONFIRMED→PROCESSING→SHIPPED। Cancel/মূল তথ্য বদল নেই; cancel লাগলে Admin-কে অনুরোধ।
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - vendor-orders
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVendorSideList'
+          description: ''
+  /vendor-orders/{id}/:
+    get:
+      operationId: vendor_orders_retrieve
+      description: |-
+        Vendor শুধু নিজের Store-এর Shipment দেখে। লেখা যায় শুধু status (ও tracking) —
+        CONFIRMED→PROCESSING→SHIPPED। Cancel/মূল তথ্য বদল নেই; cancel লাগলে Admin-কে অনুরোধ।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vendor-orders
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSide'
+          description: ''
+  /vendor-orders/{id}/cancel-request/:
+    post:
+      operationId: vendor_orders_cancel_request_create
+      description: |-
+        Vendor শুধু নিজের Store-এর Shipment দেখে। লেখা যায় শুধু status (ও tracking) —
+        CONFIRMED→PROCESSING→SHIPPED। Cancel/মূল তথ্য বদল নেই; cancel লাগলে Admin-কে অনুরোধ।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vendor-orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSide'
+          description: ''
+  /vendor-orders/{id}/set_status/:
+    post:
+      operationId: vendor_orders_set_status_create
+      description: পুরনো পথ (আগের ক্লায়েন্টের জন্য), /status/-এর সমান
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vendor-orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSide'
+          description: ''
+  /vendor-orders/{id}/status/:
+    post:
+      operationId: vendor_orders_status_create
+      description: |-
+        Vendor শুধু নিজের Store-এর Shipment দেখে। লেখা যায় শুধু status (ও tracking) —
+        CONFIRMED→PROCESSING→SHIPPED। Cancel/মূল তথ্য বদল নেই; cancel লাগলে Admin-কে অনুরোধ।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vendor-orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSide'
+          description: ''
+    patch:
+      operationId: vendor_orders_status_partial_update
+      description: |-
+        Vendor শুধু নিজের Store-এর Shipment দেখে। লেখা যায় শুধু status (ও tracking) —
+        CONFIRMED→PROCESSING→SHIPPED। Cancel/মূল তথ্য বদল নেই; cancel লাগলে Admin-কে অনুরোধ।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vendor-orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVendorSide'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVendorSide'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVendorSide'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSide'
+          description: ''
+  /vendor/shipments/:
+    get:
+      operationId: vendor_shipments_list
+      description: |-
+        Vendor শুধু নিজের Store-এর Shipment দেখে। লেখা যায় শুধু status (ও tracking) —
+        CONFIRMED→PROCESSING→SHIPPED। Cancel/মূল তথ্য বদল নেই; cancel লাগলে Admin-কে অনুরোধ।
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - vendor
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVendorSideList'
+          description: ''
+  /vendor/shipments/{id}/:
+    get:
+      operationId: vendor_shipments_retrieve
+      description: |-
+        Vendor শুধু নিজের Store-এর Shipment দেখে। লেখা যায় শুধু status (ও tracking) —
+        CONFIRMED→PROCESSING→SHIPPED। Cancel/মূল তথ্য বদল নেই; cancel লাগলে Admin-কে অনুরোধ।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vendor
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSide'
+          description: ''
+  /vendor/shipments/{id}/cancel-request/:
+    post:
+      operationId: vendor_shipments_cancel_request_create
+      description: |-
+        Vendor শুধু নিজের Store-এর Shipment দেখে। লেখা যায় শুধু status (ও tracking) —
+        CONFIRMED→PROCESSING→SHIPPED। Cancel/মূল তথ্য বদল নেই; cancel লাগলে Admin-কে অনুরোধ।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vendor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSide'
+          description: ''
+  /vendor/shipments/{id}/set_status/:
+    post:
+      operationId: vendor_shipments_set_status_create
+      description: পুরনো পথ (আগের ক্লায়েন্টের জন্য), /status/-এর সমান
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vendor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSide'
+          description: ''
+  /vendor/shipments/{id}/status/:
+    post:
+      operationId: vendor_shipments_status_create
+      description: |-
+        Vendor শুধু নিজের Store-এর Shipment দেখে। লেখা যায় শুধু status (ও tracking) —
+        CONFIRMED→PROCESSING→SHIPPED। Cancel/মূল তথ্য বদল নেই; cancel লাগলে Admin-কে অনুরোধ।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vendor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VendorSide'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSide'
+          description: ''
+    patch:
+      operationId: vendor_shipments_status_partial_update
+      description: |-
+        Vendor শুধু নিজের Store-এর Shipment দেখে। লেখা যায় শুধু status (ও tracking) —
+        CONFIRMED→PROCESSING→SHIPPED। Cancel/মূল তথ্য বদল নেই; cancel লাগলে Admin-কে অনুরোধ।
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vendor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVendorSide'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVendorSide'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVendorSide'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorSide'
+          description: ''
+  /verify-otp/:
+    post:
+      operationId: verify_otp_create
+      tags:
+      - verify-otp
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /wishlist/:
+    get:
+      operationId: wishlist_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - wishlist
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedWishlistItemList'
+          description: ''
+    post:
+      operationId: wishlist_create
+      tags:
+      - wishlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WishlistItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WishlistItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WishlistItem'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WishlistItem'
+          description: ''
+  /wishlist/{id}/:
+    delete:
+      operationId: wishlist_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - wishlist
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    Address:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        label:
+          type: string
+          maxLength: 50
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+        address_line:
+          type: string
+        city:
+          type: string
+          maxLength: 100
+        district:
+          type: string
+          maxLength: 100
+        postal_code:
+          type: string
+          maxLength: 10
+        is_default:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address_line
+      - city
+      - created_at
+      - full_name
+      - id
+      - phone
+    AdminCustomer:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+      required:
+      - email
+      - id
+      - name
+    AdminHistory:
+      type: object
+      properties:
+        from_status:
+          type: string
+          maxLength: 20
+        to_status:
+          type: string
+          maxLength: 20
+        actor:
+          type: integer
+          nullable: true
+        actor_role:
+          type: string
+          maxLength: 20
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - to_status
+    AdminItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        product_name:
+          type: string
+          maxLength: 200
+        size:
+          type: string
+          maxLength: 70
+        sku:
+          type: string
+          maxLength: 80
+        variant_label:
+          type: string
+          maxLength: 255
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - id
+      - price
+      - product
+      - product_name
+      - quantity
+      - subtotal
+    AdminOrderDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        customer:
+          allOf:
+          - $ref: '#/components/schemas/AdminCustomer'
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 15
+        status:
+          $ref: '#/components/schemas/Status8adEnum'
+        payment_status:
+          type: string
+          readOnly: true
+        payment_method:
+          type: string
+          readOnly: true
+        stores:
+          type: string
+          readOnly: true
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        is_archived:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        address:
+          type: string
+        district:
+          type: string
+          maxLength: 100
+        is_inside_dhaka:
+          type: boolean
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        placed_total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        archived_at:
+          type: string
+          format: date-time
+          nullable: true
+        coupon_code:
+          type: string
+          maxLength: 50
+        vendor_orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminVendorOrder'
+          readOnly: true
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminPayment'
+          readOnly: true
+      required:
+      - address
+      - created_at
+      - customer
+      - full_name
+      - id
+      - order_number
+      - payment_method
+      - payment_status
+      - payments
+      - phone
+      - stores
+      - vendor_orders
+    AdminOrderEdit:
+      type: object
+      description: |-
+        Admin শুধু যোগাযোগের তথ্য শুধরাতে পারে। দাম, ছাড়, ডেলিভারি চার্জ ও জেলা বদলানো যায় না
+        (জেলা বদলালে চার্জ বদলে যেত; চার্জ snapshot)।
+      properties:
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+        address:
+          type: string
+      required:
+      - address
+      - full_name
+    AdminOrderList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        customer:
+          allOf:
+          - $ref: '#/components/schemas/AdminCustomer'
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 15
+        status:
+          $ref: '#/components/schemas/Status8adEnum'
+        payment_status:
+          type: string
+          readOnly: true
+        payment_method:
+          type: string
+          readOnly: true
+        stores:
+          type: string
+          readOnly: true
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        is_archived:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - customer
+      - full_name
+      - id
+      - order_number
+      - payment_method
+      - payment_status
+      - phone
+      - stores
+    AdminPayment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        status:
+          $ref: '#/components/schemas/Status4b8Enum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        refund_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        transaction_id:
+          type: string
+          nullable: true
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - id
+      - method
+    AdminShipmentList:
+      type: object
+      description: Admin-এর Shipment তালিকা (cancel অনুরোধের queue সহ)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order_id:
+          type: integer
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        store_id:
+          type: integer
+          readOnly: true
+        store_name:
+          type: string
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        district:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusE39Enum'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        delivery_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        tracking_number:
+          type: string
+          maxLength: 100
+        cancel_requested_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancel_requested_by:
+          type: string
+          maxLength: 20
+        cancel_request_reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - customer_name
+      - district
+      - id
+      - order_id
+      - order_number
+      - store_id
+      - store_name
+      - total
+    AdminStore:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+        email:
+          type: string
+          format: email
+          readOnly: true
+        business_name:
+          type: string
+          maxLength: 200
+        address:
+          type: string
+        logo:
+          type: string
+          format: uri
+          nullable: true
+        nid:
+          type: string
+          format: uri
+          nullable: true
+          writeOnly: true
+        status:
+          $ref: '#/components/schemas/StatusD3eEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address
+      - business_name
+      - created_at
+      - email
+      - id
+      - user
+    AdminVendorOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        store_id:
+          type: integer
+          readOnly: true
+        store_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusE39Enum'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        delivery_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        courier_name:
+          type: string
+          readOnly: true
+          default: ''
+        tracking_number:
+          type: string
+          maxLength: 100
+        cancel_reason:
+          type: string
+        cancel_requested_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancel_requested_by:
+          type: string
+          maxLength: 20
+        cancel_request_reason:
+          type: string
+        delivered_at:
+          type: string
+          format: date-time
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminItem'
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminHistory'
+          readOnly: true
+      required:
+      - courier_name
+      - history
+      - id
+      - items
+      - store_id
+      - store_name
+      - total
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        action:
+          type: string
+          readOnly: true
+        target_type:
+          type: string
+          readOnly: true
+        target_id:
+          type: string
+          readOnly: true
+        actor:
+          type: integer
+          readOnly: true
+          nullable: true
+        actor_email:
+          type: string
+          readOnly: true
+        actor_role:
+          type: string
+          readOnly: true
+        before:
+          readOnly: true
+          nullable: true
+        after:
+          readOnly: true
+          nullable: true
+        reason:
+          type: string
+          readOnly: true
+        ip_address:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+      - action
+      - actor
+      - actor_email
+      - actor_role
+      - after
+      - before
+      - created_at
+      - id
+      - ip_address
+      - reason
+      - target_id
+      - target_type
+    BlankEnum:
+      enum:
+      - ''
+    Cart:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+          readOnly: true
+        total:
+          type: string
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - items
+      - total
+      - updated_at
+    CartItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        product_name:
+          type: string
+          readOnly: true
+        size:
+          type: integer
+          nullable: true
+        size_label:
+          type: string
+          readOnly: true
+        has_sizes:
+          type: string
+          readOnly: true
+        available_sizes:
+          type: string
+          readOnly: true
+        variant:
+          type: integer
+          nullable: true
+        variant_label:
+          type: string
+          readOnly: true
+        variant_options:
+          type: string
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        has_variants:
+          type: boolean
+          readOnly: true
+        available_variants:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          minimum: 1
+          default: 1
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - available_sizes
+      - available_variants
+      - has_sizes
+      - has_variants
+      - id
+      - product
+      - product_name
+      - size_label
+      - sku
+      - subtotal
+      - unit_price
+      - variant_label
+      - variant_options
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        parent:
+          type: integer
+          nullable: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+        is_active:
+          type: boolean
+        product_count:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - name
+      - product_count
+      - slug
+    MethodEnum:
+      enum:
+      - bkash
+      - nagad
+      - sslcommerz
+      - cod
+      type: string
+      description: |-
+        * `bkash` - bKash
+        * `nagad` - Nagad
+        * `sslcommerz` - SSLCommerz
+        * `cod` - Cash On Delivery
+    NestedAttribute:
+      type: object
+      description: প্রোডাক্ট তৈরি/এডিটের সময় attribute-এর তালিকা পাঠানোর জন্য
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        value:
+          type: string
+          maxLength: 100
+      required:
+      - name
+      - value
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+        address:
+          type: string
+        district:
+          type: string
+          maxLength: 100
+        is_inside_dhaka:
+          type: boolean
+          readOnly: true
+        coupon_code:
+          type: string
+          maxLength: 50
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        placed_total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status8adEnum'
+          readOnly: true
+        vendor_orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/VendorOrder'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address
+      - created_at
+      - delivery_fee
+      - discount_amount
+      - district
+      - full_name
+      - id
+      - is_inside_dhaka
+      - order_number
+      - phone
+      - placed_total_amount
+      - status
+      - subtotal
+      - total_amount
+      - vendor_orders
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        product_name:
+          type: string
+          maxLength: 200
+        size:
+          type: string
+          maxLength: 70
+        variant:
+          type: integer
+          nullable: true
+        sku:
+          type: string
+          maxLength: 80
+        variant_label:
+          type: string
+          maxLength: 255
+        options: {}
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - id
+      - price
+      - product
+      - product_name
+      - quantity
+      - subtotal
+    PaginatedAdminOrderListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminOrderList'
+    PaginatedAdminShipmentListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminShipmentList'
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedCartItemList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+    PaginatedOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+    PaginatedPaymentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+    PaginatedProductList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+    PaginatedReviewList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+    PaginatedShipmentDetailList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShipmentDetail'
+    PaginatedUserList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    PaginatedVendorSideList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/VendorSide'
+    PaginatedWishlistItemList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/WishlistItem'
+    PatchedAddress:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        label:
+          type: string
+          maxLength: 50
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+        address_line:
+          type: string
+        city:
+          type: string
+          maxLength: 100
+        district:
+          type: string
+          maxLength: 100
+        postal_code:
+          type: string
+          maxLength: 10
+        is_default:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedAdminOrderEdit:
+      type: object
+      description: |-
+        Admin শুধু যোগাযোগের তথ্য শুধরাতে পারে। দাম, ছাড়, ডেলিভারি চার্জ ও জেলা বদলানো যায় না
+        (জেলা বদলালে চার্জ বদলে যেত; চার্জ snapshot)।
+      properties:
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+        address:
+          type: string
+    PatchedAdminShipmentList:
+      type: object
+      description: Admin-এর Shipment তালিকা (cancel অনুরোধের queue সহ)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order_id:
+          type: integer
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        store_id:
+          type: integer
+          readOnly: true
+        store_name:
+          type: string
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        district:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusE39Enum'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        delivery_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        tracking_number:
+          type: string
+          maxLength: 100
+        cancel_requested_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancel_requested_by:
+          type: string
+          maxLength: 20
+        cancel_request_reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedCartItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        product_name:
+          type: string
+          readOnly: true
+        size:
+          type: integer
+          nullable: true
+        size_label:
+          type: string
+          readOnly: true
+        has_sizes:
+          type: string
+          readOnly: true
+        available_sizes:
+          type: string
+          readOnly: true
+        variant:
+          type: integer
+          nullable: true
+        variant_label:
+          type: string
+          readOnly: true
+        variant_options:
+          type: string
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        has_variants:
+          type: boolean
+          readOnly: true
+        available_variants:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          minimum: 1
+          default: 1
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+    PatchedCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        parent:
+          type: integer
+          nullable: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+        is_active:
+          type: boolean
+        product_count:
+          type: integer
+          readOnly: true
+    PatchedProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        store:
+          type: integer
+          readOnly: true
+        store_name:
+          type: string
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category'
+          readOnly: true
+        category_id:
+          type: integer
+          writeOnly: true
+        name:
+          type: string
+          maxLength: 200
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        brand:
+          type: string
+          maxLength: 100
+        sku:
+          type: string
+          maxLength: 60
+        description:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        final_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        min_final_price:
+          type: string
+          readOnly: true
+        max_final_price:
+          type: string
+          readOnly: true
+        has_discount:
+          type: boolean
+        discount_percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        discount_expired_at:
+          type: string
+          format: date-time
+          nullable: true
+        stock:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        available_stock:
+          type: integer
+          readOnly: true
+        in_stock:
+          type: boolean
+          readOnly: true
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        weight_unit:
+          $ref: '#/components/schemas/WeightUnitEnum'
+        weight_label:
+          type: string
+          readOnly: true
+        mix_design_available:
+          type: boolean
+        custom_design_available:
+          type: boolean
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ProductStatusEnum'
+          readOnly: true
+        status_display:
+          type: string
+          readOnly: true
+        rejection_reason:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          readOnly: true
+        sizes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSize'
+          readOnly: true
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductAttribute'
+          readOnly: true
+        attributes_input:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedAttribute'
+          writeOnly: true
+        has_variants:
+          type: boolean
+          readOnly: true
+        option_groups:
+          type: string
+          readOnly: true
+        variants:
+          type: string
+          readOnly: true
+        variants_input:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariantInput'
+          writeOnly: true
+        rating_average:
+          type: string
+          readOnly: true
+        rating_count:
+          type: integer
+          readOnly: true
+        sold_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedProductAttribute:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        name:
+          type: string
+          maxLength: 50
+        value:
+          type: string
+          maxLength: 100
+    PatchedProductImage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        image:
+          type: string
+          format: uri
+        is_primary:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedProductSize:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        size:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/SizeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        size_display:
+          type: string
+          readOnly: true
+        value:
+          type: string
+          maxLength: 50
+    PatchedProductVariant:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        sku:
+          type: string
+          maxLength: 80
+        options: {}
+        label:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: খালি রাখলে প্রোডাক্টের দাম ব্যবহার হবে
+        final_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        stock:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        in_stock:
+          type: boolean
+          readOnly: true
+        image:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+    PatchedReview:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+        product:
+          type: integer
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
+          readOnly: true
+        is_verified_purchase:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedStore:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        business_name:
+          type: string
+          maxLength: 200
+        address:
+          type: string
+        logo:
+          type: string
+          format: uri
+          nullable: true
+        nid:
+          type: string
+          format: uri
+          nullable: true
+          writeOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusD3eEnum'
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          readOnly: true
+        user_name:
+          type: string
+          maxLength: 155
+        phone:
+          type: string
+          nullable: true
+          maxLength: 128
+    PatchedVendorSide:
+      type: object
+      description: 'Shipment (প্রতি Vendor-এর অংশ): পণ্য, ছাড়ের ভাগ, নিজস্ব ডেলিভারি
+        চার্জ, tracking'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        store:
+          type: integer
+        store_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusE39Enum'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        delivery_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        courier_name:
+          type: string
+          readOnly: true
+          default: ''
+        tracking_number:
+          type: string
+          maxLength: 100
+        cancel_requested:
+          type: boolean
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        district:
+          type: string
+          readOnly: true
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+        order_number:
+          type: string
+          readOnly: true
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        transaction_id:
+          type: string
+          nullable: true
+          maxLength: 200
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        status:
+          $ref: '#/components/schemas/Status4b8Enum'
+        refund_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - id
+      - method
+      - order
+      - order_number
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        store:
+          type: integer
+          readOnly: true
+        store_name:
+          type: string
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category'
+          readOnly: true
+        category_id:
+          type: integer
+          writeOnly: true
+        name:
+          type: string
+          maxLength: 200
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        brand:
+          type: string
+          maxLength: 100
+        sku:
+          type: string
+          maxLength: 60
+        description:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        final_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        min_final_price:
+          type: string
+          readOnly: true
+        max_final_price:
+          type: string
+          readOnly: true
+        has_discount:
+          type: boolean
+        discount_percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        discount_expired_at:
+          type: string
+          format: date-time
+          nullable: true
+        stock:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        available_stock:
+          type: integer
+          readOnly: true
+        in_stock:
+          type: boolean
+          readOnly: true
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        weight_unit:
+          $ref: '#/components/schemas/WeightUnitEnum'
+        weight_label:
+          type: string
+          readOnly: true
+        mix_design_available:
+          type: boolean
+        custom_design_available:
+          type: boolean
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ProductStatusEnum'
+          readOnly: true
+        status_display:
+          type: string
+          readOnly: true
+        rejection_reason:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          readOnly: true
+        sizes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSize'
+          readOnly: true
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductAttribute'
+          readOnly: true
+        attributes_input:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedAttribute'
+          writeOnly: true
+        has_variants:
+          type: boolean
+          readOnly: true
+        option_groups:
+          type: string
+          readOnly: true
+        variants:
+          type: string
+          readOnly: true
+        variants_input:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariantInput'
+          writeOnly: true
+        rating_average:
+          type: string
+          readOnly: true
+        rating_count:
+          type: integer
+          readOnly: true
+        sold_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - attributes
+      - available_stock
+      - category
+      - category_id
+      - created_at
+      - description
+      - final_price
+      - has_variants
+      - id
+      - images
+      - in_stock
+      - max_final_price
+      - min_final_price
+      - name
+      - option_groups
+      - price
+      - rating_average
+      - rating_count
+      - rejection_reason
+      - sizes
+      - slug
+      - sold_count
+      - status
+      - status_display
+      - store
+      - store_name
+      - updated_at
+      - variants
+      - weight_label
+    ProductAttribute:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        name:
+          type: string
+          maxLength: 50
+        value:
+          type: string
+          maxLength: 100
+      required:
+      - id
+      - name
+      - product
+      - value
+    ProductImage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        image:
+          type: string
+          format: uri
+        is_primary:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - image
+      - product
+    ProductSize:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        size:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/SizeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        size_display:
+          type: string
+          readOnly: true
+        value:
+          type: string
+          maxLength: 50
+      required:
+      - id
+      - product
+      - size_display
+      - value
+    ProductStatusEnum:
+      enum:
+      - draft
+      - pending
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `pending` - Pending
+        * `approved` - Approved
+        * `rejected` - Rejected
+    ProductVariant:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        sku:
+          type: string
+          maxLength: 80
+        options: {}
+        label:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: খালি রাখলে প্রোডাক্টের দাম ব্যবহার হবে
+        final_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        stock:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        in_stock:
+          type: boolean
+          readOnly: true
+        image:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+      - final_price
+      - id
+      - in_stock
+      - label
+      - options
+      - product
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+        product:
+          type: integer
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
+          readOnly: true
+        is_verified_purchase:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - is_verified_purchase
+      - product
+      - rating
+      - status
+      - updated_at
+      - user
+      - user_name
+    ReviewStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `approved` - Approved
+        * `rejected` - Rejected
+    RoleEnum:
+      enum:
+      - customer
+      - vendor
+      type: string
+      description: |-
+        * `customer` - CUSTOMER
+        * `vendor` - VENDOR
+    ShipmentDetail:
+      type: object
+      description: 'Customer-এর /my/shipments/{id}/ : status-এর পুরো timeline সহ'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        store:
+          type: integer
+        store_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusE39Enum'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        delivery_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        courier_name:
+          type: string
+          readOnly: true
+          default: ''
+        tracking_number:
+          type: string
+          maxLength: 100
+        cancel_requested:
+          type: boolean
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        delivered_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancel_reason:
+          type: string
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShipmentHistory'
+          readOnly: true
+      required:
+      - cancel_requested
+      - courier_name
+      - history
+      - id
+      - items
+      - order_number
+      - store
+      - store_name
+      - total
+    ShipmentHistory:
+      type: object
+      properties:
+        from_status:
+          type: string
+          maxLength: 20
+        to_status:
+          type: string
+          maxLength: 20
+        actor_role:
+          type: string
+          maxLength: 20
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - to_status
+    SizeEnum:
+      enum:
+      - S
+      - M
+      - L
+      - XL
+      - XXL
+      type: string
+      description: |-
+        * `S` - Small
+        * `M` - Medium
+        * `L` - Large
+        * `XL` - Extra Large
+        * `XXL` - Double Extra Large
+    Status4b8Enum:
+      enum:
+      - pending
+      - success
+      - failed
+      - refunded
+      - refund_due
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `success` - Success
+        * `failed` - Failed
+        * `refunded` - Refunded
+        * `refund_due` - Refund Due
+    Status8adEnum:
+      enum:
+      - pending
+      - confirmed
+      - processing
+      - shipped
+      - partially_shipped
+      - partially_delivered
+      - delivered
+      - cancelled
+      - completed_with_cancellation
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `confirmed` - Confirmed
+        * `processing` - Processing
+        * `shipped` - Shipped
+        * `partially_shipped` - Partially shipped
+        * `partially_delivered` - Partially delivered
+        * `delivered` - Delivered
+        * `cancelled` - Cancelled
+        * `completed_with_cancellation` - Completed with cancellation
+    StatusD3eEnum:
+      enum:
+      - pending
+      - approved
+      - suspended
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `approved` - Approved
+        * `suspended` - Suspended
+    StatusE39Enum:
+      enum:
+      - pending
+      - confirmed
+      - processing
+      - shipped
+      - delivered
+      - cancelled
+      - return_requested
+      - returned
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `confirmed` - Confirmed
+        * `processing` - Processing
+        * `shipped` - Shipped
+        * `delivered` - Delivered
+        * `cancelled` - Cancelled
+        * `return_requested` - Return requested
+        * `returned` - Returned
+    Store:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        business_name:
+          type: string
+          maxLength: 200
+        address:
+          type: string
+        logo:
+          type: string
+          format: uri
+          nullable: true
+        nid:
+          type: string
+          format: uri
+          nullable: true
+          writeOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusD3eEnum'
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address
+      - business_name
+      - created_at
+      - id
+      - is_active
+      - status
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          readOnly: true
+        user_name:
+          type: string
+          maxLength: 155
+        phone:
+          type: string
+          nullable: true
+          maxLength: 128
+      required:
+      - email
+      - id
+      - name
+      - role
+      - user_name
+    UserRegistration:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        user_name:
+          type: string
+          maxLength: 155
+        phone:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - email
+      - id
+      - name
+      - password
+      - phone
+      - user_name
+    VariantInput:
+      type: object
+      description: প্রোডাক্ট তৈরি/এডিটের সময় variant-এর তালিকা পাঠানোর জন্য
+      properties:
+        sku:
+          type: string
+          maxLength: 80
+        options: {}
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        stock:
+          type: integer
+          minimum: 0
+          default: 0
+        image:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - options
+    VendorOrder:
+      type: object
+      description: 'Shipment (প্রতি Vendor-এর অংশ): পণ্য, ছাড়ের ভাগ, নিজস্ব ডেলিভারি
+        চার্জ, tracking'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        store:
+          type: integer
+        store_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusE39Enum'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        delivery_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        courier_name:
+          type: string
+          readOnly: true
+          default: ''
+        tracking_number:
+          type: string
+          maxLength: 100
+        cancel_requested:
+          type: boolean
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+      required:
+      - cancel_requested
+      - courier_name
+      - id
+      - items
+      - store
+      - store_name
+      - total
+    VendorSide:
+      type: object
+      description: 'Shipment (প্রতি Vendor-এর অংশ): পণ্য, ছাড়ের ভাগ, নিজস্ব ডেলিভারি
+        চার্জ, tracking'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        store:
+          type: integer
+        store_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusE39Enum'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        delivery_charge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        courier_name:
+          type: string
+          readOnly: true
+          default: ''
+        tracking_number:
+          type: string
+          maxLength: 100
+        cancel_requested:
+          type: boolean
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        district:
+          type: string
+          readOnly: true
+      required:
+      - address
+      - cancel_requested
+      - courier_name
+      - district
+      - full_name
+      - id
+      - items
+      - order_number
+      - phone
+      - store
+      - store_name
+      - total
+    WeightUnitEnum:
+      enum:
+      - kg
+      - g
+      type: string
+      description: |-
+        * `kg` - kg
+        * `g` - g
+    WishlistItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        product_name:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        final_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        in_stock:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - final_price
+      - id
+      - in_stock
+      - price
+      - product
+      - product_name
